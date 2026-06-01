@@ -1,0 +1,28 @@
+name: Azure SQL CloudOps CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  validate-project:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Terraform formatting
+        run: terraform fmt -check -recursive
+
+      - name: Validate SQL files exist
+        run: |
+          test -f sql/01_create_tables.sql
+          test -f sql/02_insert_sample_data.sql
+          test -f sql/03_troubleshooting_queries.sql
+          test -f sql/04_performance_index.sql
+
+      - name: Run Python ticket analysis script
+        run: python3 scripts/ticket_analysis.py
